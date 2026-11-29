@@ -1,5 +1,11 @@
 {{$NEXT}}
 
+  - The bundle requires the plugin versions released together with it:
+    Docker::API 0.108, GatherAgentContext 0.003 and LicenseFile 0.003.
+    Dist::Zilla 6.040 loads its pragmas with "use v5.22.0", and
+    these plugins now declare perl 5.022, which ends the smokers' DEPFAIL
+    on older perls.
+
   - The provenance facts name the operating system of a machine whose
     kernel is the system (the BSDs, Solaris, Haiku) by its uname name and
     release instead of leaving machine.os null. A Linux without
