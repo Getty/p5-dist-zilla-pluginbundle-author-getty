@@ -1,0 +1,31 @@
+---
+claimed_at: 2026-11-29T06:13:37Z
+claimed_by: p5-dist-zilla-pluginbundle-author-getty
+class: standard
+completed: 2026-11-29T06:13:37Z
+created: 2026-11-29T06:05:50Z
+id: 38
+priority: medium
+started: 2026-11-29T06:13:37Z
+status: done
+tags:
+- cpanfile
+- release
+title: Require the upcoming Docker::API 0.108, GatherAgentContext 0.003, LicenseFile
+  0.003
+updated: 2026-11-29T06:13:37Z
+---
+
+Maintainer request: the bundle pins its three local plugin dependencies to the versions about to be released together with it (the version in each checkout = its next release):
+
+- Dist::Zilla::Plugin::Docker::API 0.107 -> 0.108 (p5-dist-zilla-plugin-docker-api k17: declares perl 5.022; also carries the Windows t/80 build-context fix)
+- Dist::Zilla::Plugin::GatherAgentContext 0.002 -> 0.003 (p5-dist-zilla-plugin-gatheragentcontext k2: declares perl 5.022)
+- Dist::Zilla::Plugin::LicenseFile 0.002 -> 0.003 (p5-dist-zilla-plugin-licensefile k4: declares perl 5.022)
+
+Background: Dist::Zilla 6.040 loads Dist::Zilla::Pragmas with `use v5.22.0`; the plugins promised older perls, so smokers on them ran into DEPFAIL. The bundle already declares 5.022. GitHub::CreateRelease (0.0012) is not ours and stays.
+
+Release order: the three plugins first, then this bundle. Done when the three pins are raised in cpanfile, Changes says so under {{$NEXT}}, dzil build/test is green and it is committed locally (no push, no release).
+
+2026-11-29 06:12 cpanfile pins raised (Docker::API 0.108, GatherAgentContext 0.003, LicenseFile 0.003), Changes entry under NEXT. dzil build ok, META.json shows the three versions; dzil test PASS (43 files, 1799 tests, only release-changes_has_content.t skipped by design). Not committed.
+
+2026-11-29 06:13 Committed as 343f668
