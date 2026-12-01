@@ -1,4 +1,4 @@
-{{$NEXT}}
+0.330     2026-12-01 00:49:32Z
 
   - The bundle requires the plugin versions released together with it:
     Docker::API 0.108, GatherAgentContext 0.003 and LicenseFile 0.003.
