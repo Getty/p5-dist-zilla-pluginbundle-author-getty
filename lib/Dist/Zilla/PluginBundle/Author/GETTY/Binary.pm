@@ -1,6 +1,6 @@
 package Dist::Zilla::PluginBundle::Author::GETTY::Binary;
 # ABSTRACT: Standalone binary subsection for @Author::GETTY
-our $VERSION = '0.330';
+our $VERSION = '0.331';
 use Moose;
 with 'Dist::Zilla::Role::PluginBundle::Easy';
 

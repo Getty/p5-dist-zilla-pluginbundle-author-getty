@@ -1,6 +1,6 @@
 package Pod::Weaver::Section::Author::GETTY::Support;
 # ABSTRACT: Support section that is left out when it has nothing to say
-our $VERSION = '0.330';
+our $VERSION = '0.331';
 use Moose;
 extends 'Pod::Weaver::Section::GenerateSection';
 
