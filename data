@@ -1,0 +1,30 @@
+---
+claimed_at: 2026-12-04T09:21:30Z
+claimed_by: ct-1204
+class: standard
+completed: 2026-12-04T09:21:30Z
+created: 2026-12-04T08:45:01Z
+id: 39
+priority: high
+started: 2026-12-04T09:21:30Z
+status: done
+tags:
+- cpantesters
+- tests
+title: '0.330 CPAN Testers: process group kill in t/binary-scripts.t on GNU/Hurd'
+updated: 2026-12-04T09:21:30Z
+---
+
+Author::GETTY 0.330 on CPAN Testers (2026-12-04): 1 FAIL (GNU/Hurd, perl 5.44.0), 68 PASS. One cause.
+
+t/binary-scripts.t line 857: "gate_start_timeout_kills: its child is gone too (process group killed)" fails, everything else in the file passes. Find out from the code and the report whether Hurd does not deliver a signal to a process group the way the script sends it, or whether the child simply outlives the check by timing. If the platform cannot do it, that one assertion skips on Hurd ($^O eq 'gnu') with the reason; if the script or the test is at fault, fix it there.
+
+Sample report (GUID): 72b34b4c-ed25-11f1-b766-803ddc17d2a9.
+
+Done: cause named on the card; fixed or skipped with reason on exactly that platform; full suite green.
+
+2026-12-04 08:58 Cause (WIP): the test cannot see a killed child on GNU/Hurd; the group kill itself works there. Evidence: the same Hurd host, same perl 5.44.0 build, same kernel passed 0.328 with identical lib-gate.pl and t/binary-scripts.t, and perl 5.24 passed 0.328/0.329/0.330. A 'sleep 25' that was not killed cannot be gone inside the 2s/10s poll, so lib-gate's kill -9 on the process group does reach the child on Hurd. Mechanism (Hurd source): proc/mgt.c process_has_exited() hands an already-dead child to init and calls alert_parent(reparent_to), which signals init's parent and not init, so init gets no SIGCHLD for that zombie and does not reap it. Which death the proc server handles first (the sh or the sleep) is a race, which explains pass/fail on the same setup and why the 10s poll from k37 did not help. The test's dead() then sees a live pid: kill 0 on a zombie succeeds on Hurd (glibc hurdkill.c), /proc/PID/stat on Hurd's procfs needs task and thread info that a task-less zombie no longer has (EIO, so no 'Z'), and the ps fallback uses -p, which Hurd's ps does not have. Fix planned in the test, not a skip: the hung binary and its child inherit the write end of a pipe, and EOF on the read end proves every holder has exited, zombie or not, with no reaping and no /proc.
+
+2026-12-04 09:02 WIP: t/binary-scripts.t reworked. The child's end is read from a pipe whose write end the gate, the hung binary and the child inherit (EOF once every holder has exited, reaped or not); the hung binary itself is checked with kill 0, since the gate reaps it; zombie() and dead() are gone. Reproduced on Linux under Hurd's conditions (a subreaper that never reaps plus an empty /proc in a user namespace): the old test fails exactly test 210, as on Hurd, and the new one passes. With lib-gate.pl mutated to kill only the pid (kill 9 instead of kill -9) the new test 210 fails, so the group-kill claim still holds. Next: full suite, then commit.
+
+2026-12-04 09:12 Fixed in the test, not skipped (the platform can kill the group): commit 930dd3c on branch ct-1204 'Detect the group-killed child by pipe EOF, not its pid (k39)'. Verified: prove -lr t/ PASS (41 files, 1789 tests, offline, nothing skipped); t/binary-scripts.t 3x PASS in a row; under Hurd's conditions simulated on Linux (subreaper that never reaps plus an empty /proc) the old test fails test 210 alone, as on Hurd, and the new one passes twice in a row; with lib-gate.pl mutated to kill only the pid, the new test 210 fails. No Changes entry (test-only fix). The real Hurd run is still to come with the coordinator's smoke.
