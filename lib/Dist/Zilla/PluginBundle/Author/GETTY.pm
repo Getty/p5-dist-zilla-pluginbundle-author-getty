@@ -71,9 +71,12 @@ are default):
 In default configuration it is equivalent to:
 
   [Git::GatherDir]
-  include_dotfiles = 0
+  include_dotfiles = 1
   exclude_filename = README.md ; unless include_readme
   exclude_filename = .karr     ; unless no_cpan
+  exclude_filename = .ack.md
+  exclude_filename = .worktreeinclude
+  exclude_match = ^docs/superpowers/
 
   [GatherAgentContext]
 
@@ -145,12 +148,16 @@ C<no_changes> is set). You can also give a bigger major version with C<version>:
 
   [@Author::GETTY]
   task = 1
+  version = 2 ; dist versions become 2.YYYYMMDD.NNN
 
-If the C<manual_version> argument is given, AutoVersion and Git::NextVersion
-are omitted.
+If the C<manual_version> argument is given (a Bool switch), AutoVersion and
+Git::NextVersion are omitted and the version is the top-level C<version> of
+F<dist.ini>:
+
+  version = 1.222333
 
   [@Author::GETTY]
-  manual_version = 1.222333
+  manual_version = 1
 
 You can also use shortcuts for integrating L<Dist::Zilla::Plugin::Run>:
 
@@ -250,6 +257,11 @@ the kanban board state itself (that lives in C<refs/karr/*>) — is also
 excluded from the gathered distribution files for CPAN releases (the
 default, C<no_cpan = 0>). Set C<no_cpan = 1> to keep it in the built
 distribution.
+
+By default also excluded are agent working files: everything under
+F<docs/superpowers/>, F<.ack.md> and F<.worktreeinclude>. F<.claude/>,
+F<.codex>, F<docs/adr>, F<docs/research> and F<docs/agents> stay in the
+distribution. Your own C<gather_exclude_*> add to these defaults.
 
 It also combines on request with L<Dist::Zilla::Plugin::Alien>, you can set
 all parameter of the Alien plugin here, just by preceeding with I<alien_>, the
@@ -1464,9 +1476,20 @@ sub effective_gather_exclude_filename {
   my @exclude = @{ $self->gather_exclude_filename };
   push @exclude, 'README.md' unless $self->include_readme;
   push @exclude, '.karr' unless $self->no_cpan;
+  push @exclude, qw(.ack.md .worktreeinclude);
 
   my %seen;
   return [ grep { !$seen{$_}++ } @exclude ];
+}
+
+sub effective_gather_exclude_match {
+  my ($self) = @_;
+
+  my @match = @{ $self->gather_exclude_match };
+  push @match, q{^docs/superpowers/};
+
+  my %seen;
+  return [ grep { !$seen{$_}++ } @match ];
 }
 
 # True when docker_image makes the bundle add the default Docker subsection.
@@ -1529,7 +1552,7 @@ sub configure {
     include_dotfiles => $self->gather_include_dotfiles,
     include_untracked => $self->gather_include_untracked,
     scalar @{ $self->effective_gather_exclude_filename } > 0 ? ( exclude_filename => $self->effective_gather_exclude_filename ) : (),
-    scalar @{$self->gather_exclude_match} > 0 ? ( exclude_match => $self->gather_exclude_match ) : (),
+    scalar @{$self->effective_gather_exclude_match} > 0 ? ( exclude_match => $self->effective_gather_exclude_match ) : (),
   }]);
 
   # Snapshot the agent context (.claude/.codex/CLAUDE.md/...) into the build
@@ -1606,7 +1629,8 @@ sub configure {
 
   unless ($self->manual_version) {
     if ($self->is_task) {
-      my $v_format = q<{{cldr('yyyyMMdd')}}>
+      my $v_format = (exists $self->payload->{version} ? q<{{ $major }}.> : q<>)
+                   . q<{{cldr('yyyyMMdd')}}>
                    . sprintf('.%03u', ($ENV{N} || 0));
 
       $self->add_plugins([

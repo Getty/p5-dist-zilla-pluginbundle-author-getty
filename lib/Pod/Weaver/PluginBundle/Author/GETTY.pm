@@ -34,7 +34,7 @@ This bundle is roughly equivalent to:
 * Standard sections: NAME, VERSION, SYNOPSIS, DESCRIPTION, OVERVIEW, STABILITY
 * C<-Transformer> with L<Pod::Elemental::Transformer::List> - transforms C<=for :list> regions
 * C<-Transformer> with L<Pod::Elemental::Transformer::Author::GETTY> - transforms custom commands to C<=head2>
-* Standard boilerplate: SUPPORT, CONTRIBUTING, AUTHORS, LICENSE
+* Standard boilerplate: SUPPORT, CONTRIBUTING, AUTHOR or AUTHORS, COPYRIGHT AND LICENSE
 
 =head1 COMMANDS
 
@@ -151,8 +151,8 @@ This bundle automatically generates the following standard sections:
 * C<STABILITY> - from C<=head1 STABILITY> in source (optional)
 * C<SUPPORT> - issue tracker and IRC contact info; left out when there is neither
 * C<CONTRIBUTING> - contribution guidelines
-* C<AUTHORS> - from distribution metadata
-* C<LICENSE AND COPYRIGHT> - from distribution metadata
+* C<AUTHOR> (one author) or C<AUTHORS> (several) - from distribution metadata
+* C<COPYRIGHT AND LICENSE> - from distribution metadata
 
 =head1 SEE ALSO
 
