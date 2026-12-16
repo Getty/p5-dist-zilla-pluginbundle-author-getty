@@ -1,0 +1,20 @@
+---
+class: standard
+completed: 2026-12-16T23:24:17Z
+created: 2026-12-16T22:22:26Z
+id: 41
+priority: low
+started: 2026-12-16T23:24:17Z
+status: done
+tags:
+- gather
+- tarball
+title: Exclude docs/superpowers/ from the gathered files by default (like .karr)
+updated: 2026-12-16T23:24:24Z
+---
+
+Agent plans and designs under docs/superpowers/ (written by the superpowers skills) are tracked in git and end up in CPAN tarballs, e.g. Locale-Simple 0.202. They are working papers, not part of the distribution. Wanted: the bundle excludes docs/superpowers/ by default next to .karr in effective_gather_exclude_filename, while .claude/ and the skills stay in the tarball on purpose (traceability of how the code came about, promotional value). Until then a dist can use gather_exclude_match = ^docs/superpowers/. Raised from the locale-simple 0.202 pre-release audit.
+
+2026-12-16 22:26 Scope decided with the maintainer (2026-12-16): exclude by default docs/superpowers/ (agent plans and designs), .ack.md (written by agent-construction-kit, only read by the kit commands) and .worktreeinclude (skilletor block, Claude Code worktree helper). Keep .claude/, .codex, docs/adr, docs/research, docs/agents in the tarball on purpose. .worktreeinclude comes from skilletor, not karr.
+
+2026-12-16 23:24 Committed 44f3a8b on worktree-k40-pod-code-drift
