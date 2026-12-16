@@ -1,0 +1,17 @@
+---
+claimed_at: 2026-12-16T23:24:05Z
+claimed_by: p5-dist-zilla-pluginbundle-author-getty
+class: standard
+completed: 2026-12-16T23:24:05Z
+created: 2026-12-10T04:07:30Z
+id: 40
+priority: medium
+started: 2026-12-12T21:36:52Z
+status: done
+title: POD/Code-Abweichungen im Bundle (Befund Skill-Revision agent-developer)
+updated: 2026-12-16T23:24:11Z
+---
+
+Anfrage Hub agent-developer, 2026-12-10, aus der Revision der Skills getty-perl-release-author-getty / perl-release-dist-ini gegen $VERSION 0.331 (1b5ee19), nur gelesen: (1) POD zeigt 'manual_version = 1.222333', das stirbt an der Bool-Typprüfung (GETTY.pm:149-153 vs 772-777); (2) 'task' reicht 'version' als AutoVersion-major durch, das Format der Bundle nutzt es nie, 'größere Major-Version' wirkt nicht (GETTY.pm:1609-1616); (3) der 'equivalent to'-Block zeigt include_dotfiles = 0, der Code-Default ist 1 (GETTY.pm:74 vs 1404); (4) die POD des Weaver-Bundles nennt 'LICENSE AND COPYRIGHT' und 'AUTHORS', die Ausgabe heißt COPYRIGHT AND LICENSE und AUTHOR. Zuständig: perl-developer.
+
+2026-12-16 23:24 Committed 44f3a8b on worktree-k40-pod-code-drift
