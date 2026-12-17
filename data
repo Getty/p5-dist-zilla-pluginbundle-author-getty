@@ -1,0 +1,20 @@
+---
+class: standard
+completed: 2026-12-17T01:36:34Z
+created: 2026-12-17T00:56:59Z
+id: 42
+priority: medium
+started: 2026-12-17T01:36:34Z
+status: done
+tags:
+- windows
+- tarball
+- smoke
+title: 'Windows-Smoker: Tarball und GatherAgentContext lassen sich auf machoke nicht
+  entpacken (Pfadlänge)'
+updated: 2026-12-17T01:36:34Z
+---
+
+Smoke --remote vom 2026-12-17 (0.331 + k40/k41), machoke 5.22 und 5.42: DEPFAIL. Zwei Ursachen. (1) Dritt-Dist: CHI-0.61 (t/permcache/…) lässt sich unter Windows nicht entpacken -> Pithub -> GitHub::CreateRelease fehlen. Nicht unser Code, trifft jeden Windows-Tester dieser Kette. (2) Unser Tarball: cpanm meldet Could not extract …/misc/agent-context/.claude/skills/kanban-issues-karr-coordination/references/cross-board.md und …/getty-perl-release-author-getty/references/bundle-options.md, ebenso im Tarball von Dist-Zilla-Plugin-GatherAgentContext-0.004; das GatherAgentContext-Snapshot unter misc/agent-context/ verdoppelt die Pfadtiefe, vermutlich über dem Windows-Pfadlimit der Arbeitswurzel. Zu klären: längste Pfade im Tarball messen (smoke meldet keine Windows-Pfad-Zeile), ob (2) allein den Build bricht oder erst (1); Snapshot flacher/kürzer ablegen oder nur Teile liefern. Entscheidung Maintainer: vor 0.331 oder danach.
+
+2026-12-17 01:36 Geklärt 2026-12-17 (gemessen): Ursache ist die Arbeitswurzel des Smokers machoke, nicht der Tarball. cpanm entpackt unter C:\smoke\prerelease\<lauf>\tmp\<perl>--<dist>\cpanm\work\<zeit>\ = 126 Zeichen. Tiefste Datei im Tarball 134-137 Zeichen (misc/agent-context/.claude/skills/…/references/*.md), zusammen 260 > 259 (Windows-Dateigrenze) -> Could not extract. CHI-0.61 scheitert an derselben Grenze (lange t/permcache-Datei). Ein Windows-Tester mit ~50 Zeichen Wurzel (smoke rechnet so) hat ~190 von 259: kein Nutzerfehler, kein Bundle-Fix nötig. smoke warnt nicht, weil es mit 50 Zeichen rechnet, nicht mit der echten Wurzel. Folgeschritt gehört in die Smoker-Konfiguration (kürzere Wurzel/TMP auf machoke, z.B. C:\s\), Board perl-developer, kein Eingriff in dieses Repo. 0.331 wird davon nicht blockiert.
