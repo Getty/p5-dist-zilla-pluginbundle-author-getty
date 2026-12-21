@@ -3,7 +3,7 @@ package Dist::Zilla::Plugin::Author::GETTY::InstallCheck;
 use Moose;
 with 'Dist::Zilla::Role::BeforeRelease';
 
-our $VERSION = '0.331';
+our $VERSION = '0.332';
 
 =head1 DESCRIPTION
 

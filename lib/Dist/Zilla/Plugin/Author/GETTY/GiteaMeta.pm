@@ -4,7 +4,7 @@ use Moose;
 use File::Spec;
 with 'Dist::Zilla::Role::MetaProvider';
 
-our $VERSION = '0.331';
+our $VERSION = '0.332';
 
 =head1 DESCRIPTION
 
