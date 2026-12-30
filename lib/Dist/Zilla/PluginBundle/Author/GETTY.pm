@@ -66,7 +66,7 @@ are default):
   include_readme = 0
   xs = 0
   xs_alien = ; e.g. Alien::TinyCDB for XS with Alien
-  installrelease_command = cpanm .
+  installrelease_command = cpanm --notest .
 
 In default configuration it is equivalent to:
 
@@ -108,7 +108,7 @@ In default configuration it is equivalent to:
                     ; each reads origin, or the first remote without one
 
   [InstallRelease]
-  install_command = cpanm .
+  install_command = cpanm --notest .
 
   [Authority]
   :version = 1.009
@@ -519,6 +519,11 @@ If you don't like the usage of L<App::cpanminus> to install your distribution
 after install, you can set another command here. See B<install_command> on
 L<Dist::Zilla::Plugin::InstallRelease>.
 
+The default is C<cpanm --notest .>: the release has already run the tests on
+this machine (C<TestRelease> and
+L<Dist::Zilla::Plugin::Author::GETTY::InstallCheck>), so the install after it
+does not run them again.
+
 =head2 irc
 
 Specify an IRC channel for support. This will be added to the distribution
@@ -818,7 +823,7 @@ has installrelease_command => (
   is      => 'ro',
   isa     => 'Str',
   lazy    => 1,
-  default => sub { $_[0]->payload->{installrelease_command} || 'cpanm .' },
+  default => sub { $_[0]->payload->{installrelease_command} || 'cpanm --notest .' },
 );
 
 has no_installrelease => (

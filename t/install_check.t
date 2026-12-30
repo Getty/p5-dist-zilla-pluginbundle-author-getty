@@ -74,6 +74,20 @@ sub idx {
     'alien: ConfirmRelease exactly once';
 }
 
+# Command of the install after the release --------------------------------------
+
+sub install_command {
+  my ($extra) = @_;
+  my $tzil = make_tzil($HEAD . "[\@Author::GETTY]\n$extra", tempdir(CLEANUP => 1));
+  my ($plugin) = grep { ref $_ eq 'Dist::Zilla::Plugin::InstallRelease' } @{ $tzil->plugins };
+  return $plugin->install_command;
+}
+
+is install_command(''), 'cpanm --notest .',
+  'the release has run the tests already: the install after it skips them';
+is install_command("installrelease_command = cpanm .\n"), 'cpanm .',
+  'an explicit installrelease_command is kept';
+
 # Default command ---------------------------------------------------------------
 
 {

@@ -108,7 +108,7 @@ When `xs_alien` is set, MakeMaker::Awesome is automatically configured with the 
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `installrelease_command` | `cpanm .` | Command to install after release |
+| `installrelease_command` | `cpanm --notest .` | Command to install after release |
 
 ### IRC Support
 
@@ -361,7 +361,7 @@ include_dotfiles = 1
 issues = 1
 
 [InstallRelease]
-install_command = cpanm .
+install_command = cpanm --notest .
 
 [Authority]
 authority = cpan:GETTY
