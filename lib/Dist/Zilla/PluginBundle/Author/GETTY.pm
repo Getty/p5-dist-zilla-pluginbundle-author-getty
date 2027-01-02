@@ -641,6 +641,17 @@ as a C<develop requires>.  Without it, author tests will fail with a missing
 module — do B<not> paper over this by adding C<Test::Pod> to the cpanfile's
 C<on test> block.
 
+By default only the module names reach C<cpanm>, which installs the latest CPAN
+release, even when it is older than the required one.  With the input
+C<< versions: 'true' >> the action runs
+C<dzil listdeps --author --missing --cpanm-versions> and fails when CPAN cannot
+satisfy a required version.  The default is C<false>.  Enable it in a job of its
+own with C<continue-on-error: true>, which may be red while a required version
+is not released yet.  With the default C<--mirror-only> in C<cpanm-opts>, cpanm
+sees only the latest release on the mirror: a version range, an exact pin or an
+upper bound which excludes it fails the step, even though an older matching
+release exists.
+
 Reference the action as C<...dzil-test@v1>, as in the examples below. The
 C<v1> tag is moved by the maintainer when the action changes, so a dist
 pinned to it gets a change only then, and not on the next CI run as with

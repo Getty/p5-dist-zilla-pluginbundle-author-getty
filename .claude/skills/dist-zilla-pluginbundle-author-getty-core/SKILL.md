@@ -105,7 +105,8 @@ still pinning `@main` get it on their next CI run:
 2. `dzil authordeps --missing | cpanm -nq` — installs the bundle and every
    dist.ini plugin (`authordeps` reads dist.ini statically, needs only Dist::Zilla).
 3. `dzil listdeps --author --missing | cpanm -nq` — runtime/test/build **and**
-   develop-phase prereqs.
+   develop-phase prereqs. With the input `versions: 'true'` the required versions
+   go to cpanm too (`--cpanm-versions`, spaces stripped).
 4. `dzil <command>` (default `test`).
 
 **The `--author` flag on `listdeps` is load-bearing, not decoration.** It pulls
@@ -122,7 +123,8 @@ still passes.
 The bundle's own `.github/workflows/ci.yml` dogfoods the action through the local
 path `./.github/actions/dzil-test` (not the cross-repo URL), so a change to the
 action is exercised by this repo's own CI before consumers see it. Inputs
-(`command`, `install-type` for `ALIEN_INSTALL_TYPE`, `cpanm-opts`) and the
+(`command`, `install-type` for `ALIEN_INSTALL_TYPE`, `cpanm-opts`, `versions`,
+default `false`) and the
 Forgejo/self-hosted-Gitea usage are documented in
 `.github/actions/dzil-test/README.md` and the module's `CONTINUOUS INTEGRATION`
 POD section — keep those two in sync with `action.yml`.

@@ -1,5 +1,8 @@
 {{$NEXT}}
 
+  - The dzil-test action takes a "versions" input. With "true" it installs the
+    distribution's prerequisites with their required versions and fails when
+    CPAN cannot satisfy one; the default installs the latest releases.
   - The install after a release runs "cpanm --notest ." by default: the
     release has already tested the dist on this machine. An explicit
     installrelease_command still wins.

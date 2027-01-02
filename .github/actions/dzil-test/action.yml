@@ -27,6 +27,14 @@ inputs:
       must be authenticated. Keep the mirror on https when overriding.
     required: false
     default: '--mirror https://cpan.metacpan.org --mirror-only'
+  versions:
+    description: >-
+      "true" installs the distribution deps with the versions it requires, so
+      the job fails when CPAN cannot satisfy one. By default only the module
+      names are passed to cpanm. Enable it in a job of its own that may be red
+      while a required version is not released yet.
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -49,9 +57,15 @@ runs:
       shell: bash
       env:
         PERL_CPANM_OPT: ${{ inputs.cpanm-opts }}
+        DZIL_TEST_VERSIONS: ${{ inputs.versions }}
       run: |
         set -euo pipefail
-        dzil listdeps --author --missing | cpanm -nq
+        if [ "$DZIL_TEST_VERSIONS" = "true" ]; then
+          # cpanm splits stdin at whitespace: "Foo~>= 1, < 2" has to be one word
+          dzil listdeps --author --missing --cpanm-versions | tr -d ' ' | cpanm -nq
+        else
+          dzil listdeps --author --missing | cpanm -nq
+        fi
 
     - name: Run dzil ${{ inputs.command }}
       shell: bash

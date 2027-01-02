@@ -11,7 +11,8 @@ every distribution using `[@Author::GETTY]` shares one source of truth:
    **and** develop-phase prereqs. The `--author` flag is the important bit: it
    pulls author-test deps like `Test::Pod` that `[PodSyntaxTests]` registers as
    `develop requires`. Without it you'd have to fake `Test::Pod` into the
-   cpanfile's `on test` block — don't.
+   cpanfile's `on test` block — don't. Only the module names reach cpanm, unless
+   the `versions` input is set (see [Required versions](#required-versions)).
 4. `dzil <command>` (default `test`), with `DZIL_BINARY_SKIP=1` in its
    environment: a dist that declares binaries skips the local `pp` build and
    check on `dzil build` in CI (the binary workflow builds them).
@@ -43,6 +44,7 @@ Alien dist forcing a vendored build:
 | `command`      | `test`                                               | dzil command to run (`test`, `build`, …) |
 | `install-type` | *(empty)*                                            | `ALIEN_INSTALL_TYPE` value; `share` forces vendored build |
 | `cpanm-opts`   | `--mirror https://cpan.metacpan.org --mirror-only`   | `PERL_CPANM_OPT` for all cpanm calls |
+| `versions`     | `false`                                              | `true` installs the distribution deps with their required versions |
 
 The default mirror is **https** on purpose: every module the action installs is
 executed in your job, so the download has to be authenticated. `--mirror-only`
@@ -55,6 +57,40 @@ certificates. The official `perl:<version>` images (what this repository's own
 CI and the SimpiCI provider run in) and the GitHub-hosted runners are equipped
 for it; on a stripped-down image install `curl` and `ca-certificates` before
 this action.
+
+## Required versions
+
+By default cpanm gets bare module names and installs the latest CPAN release.
+When that release is older than the cpanfile asks for, `Makefile.PL` only warns
+and the tests can be green against it. With `versions: 'true'` step 3 is
+
+```sh
+dzil listdeps --author --missing --cpanm-versions | tr -d ' ' | cpanm -nq
+```
+
+and fails when CPAN cannot satisfy a required version. A repository that pins a
+version which is not released yet is red there, so give the check a job of its
+own that may fail:
+
+```yaml
+  versions:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container:
+      image: perl:5.40-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Getty/p5-dist-zilla-pluginbundle-author-getty/.github/actions/dzil-test@v1
+        with:
+          versions: 'true'
+```
+
+With the default `--mirror-only`, cpanm sees only the latest release on the
+mirror and does not look for an older one. A range such as `>= 1, < 2`, an exact
+pin (`== 1.5`) or an upper bound (`< 2`) therefore fails the step when the latest
+release is outside it, even though an older matching release exists.
+
+Like every change to the action, the input reaches `@v1` when the tag is moved.
 
 ## Using on Forgejo / self-hosted Gitea
 
