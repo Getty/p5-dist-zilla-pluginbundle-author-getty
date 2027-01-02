@@ -1,0 +1,21 @@
+---
+class: standard
+completed: 2027-01-02T20:35:23Z
+created: 2027-01-02T07:01:40Z
+id: 43
+priority: medium
+started: 2027-01-02T20:35:23Z
+status: done
+tags:
+- ci
+title: dzil-test action installs prerequisites without their versions
+updated: 2027-01-02T20:35:23Z
+---
+
+The action runs "dzil listdeps --author --missing | cpanm -nq". listdeps prints bare module names, so cpanm installs the latest CPAN release; when that is older than the version the cpanfile asks for, Makefile.PL only warns and the tests run green against it. Seen in Git-Libgit2 (CI green with Alien::Libgit2 0.004 although 0.005 is required) and Git-Native.
+
+Both repositories now have a job whose own step uses "dzil listdeps --author --missing --cpanm-versions | cpanm -nq", which prints Module~version and fails when CPAN cannot satisfy it. One limit was measured: a version range (">= 1, < 2") breaks the pipe, because cpanm splits stdin at spaces.
+
+Open, a decision for the maintainer: with versions in the action, every repository whose pin is ahead of CPAN turns red until the sibling is released; today those runs are green.
+
+Done: decided whether the action passes versions (by default or by an input), and if so built with a run that shows a missing version as a failure and a version range as installable.
